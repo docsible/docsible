@@ -80,6 +80,14 @@ def process_tasks(tasks, last_node, mermaid_data, parent_node=None, level=0, in_
                     rescue, rescue_start_node, mermaid_data, block_start_node, level + 1, in_rescue_block=True)
                 end_label = "End of Rescue Block"
                 mermaid_data += f'\n  {last_node}-.->|{end_label}| {block_start_node}'
+            always = task.get("always", False)
+            if always:
+                always_start_node = sanitized_task_name + f'_always_start_{level}'
+                mermaid_data += f'\n  {last_node}-->|Always Start| {always_start_node}[{sanitized_task_title}]:::block'
+                # flag only suppresses the inner "End of Block" edge
+                last_node, mermaid_data = process_tasks(
+                    always, always_start_node, mermaid_data, block_start_node, level + 1, in_rescue_block=True)
+                mermaid_data += f'\n  {last_node}-.->|End of Always Block| {block_start_node}'
         elif rescue:
             rescue_start_node = sanitized_task_name + f'_rescue_start_{level}'
             mermaid_data += f'\n  {last_node}-->|Rescue Start| {rescue_start_node}[{sanitized_task_title}]:::rescue'
