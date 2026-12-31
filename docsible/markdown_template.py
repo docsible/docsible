@@ -253,8 +253,8 @@ Description: {{ role.meta.galaxy_info.description or 'Not available.' }}
 {% for taskfile in role.tasks|sort(attribute='file') %}
 #### File: tasks/{{ taskfile.file }}
 {% set ns = namespace (tags_required = false, comments_required = false) %}
-{%- for t in taskfile['mermaid'] %}
-  {%- if 'tags' in t and t['tags'] != "" %}{% set ns.tags_required = true %}{% endif %}
+{%- for t in taskfile.tasks %}
+  {%- if t.tags %}{% set ns.tags_required = true %}{% endif %}
 {%- endfor %}
 {%- for comment in taskfile['comments'] %}
   {%- if comment != "" %}{% set ns.comments_required = true %}{% endif %}
@@ -263,9 +263,9 @@ Description: {{ role.meta.galaxy_info.description or 'Not available.' }}
 | ---- | ------ | -------------- |{% if ns.tags_required %} -----|{% endif %}{% if ns.comments_required %} -------- |{% endif %}
 {%- for task in taskfile.tasks %}
 {%- if taskfile['lines'] | length > 0 %}
-| [{{ task.name.replace("|", "¦").replace('\r\n', ' ').replace('\n', ' ').replace('\r', ' ') }}]({{ render_repo_link(role.repository, role.name, 'tasks/' ~ taskfile.file, taskfile['lines'][task.name], role.repository_type, role.repository_branch) }}) | {{ task.module }} | {{ 'True' if task.when else 'False' }} |{% if ns.tags_required %} {{ taskfile['mermaid'] | selectattr('name', 'equalto', task.name) | map(attribute='tags') | list | first | join(',') }} |{% endif %}{% if ns.comments_required %} {{ taskfile['comments'] | selectattr('task_name', 'equalto', task.name) | map(attribute='task_comments') | join | replace('\r\n', '<br>') | replace('\n', '<br>') | replace('\r', '<br>') | replace('|', '¦') }} |{% endif %}
+| [{{ task.name.replace("|", "¦").replace('\r\n', ' ').replace('\n', ' ').replace('\r', ' ') }}]({{ render_repo_link(role.repository, role.name, 'tasks/' ~ taskfile.file, taskfile['lines'][task.name], role.repository_type, role.repository_branch) }}) | {{ task.module }} | {{ 'True' if task.when else 'False' }} |{% if ns.tags_required %} {{ task.tags | join(',') }} |{% endif %}{% if ns.comments_required %} {{ taskfile['comments'] | selectattr('task_name', 'equalto', task.name) | map(attribute='task_comments') | join | replace('\r\n', '<br>') | replace('\n', '<br>') | replace('\r', '<br>') | replace('|', '¦') }} |{% endif %}
 {%- else %}
-| {{ task.name.replace("|", "¦").replace('\r\n', ' ').replace('\n', ' ').replace('\r', ' ') }} | {{ task.module }} | {{ 'True' if task.when else 'False' }} |{% if ns.tags_required %} {{ taskfile['mermaid'] | selectattr('name', 'equalto', task.name) | map(attribute='tags') | list | first | join(',') }} |{% endif %}{% if ns.comments_required %} {{ taskfile['comments'] | selectattr('task_name', 'equalto', task.name) | map(attribute='task_comments') | join | replace('\r\n', '<br>') | replace('\n', '<br>') | replace('\r', '<br>') | replace('|', '¦') }} |{% endif %}
+| {{ task.name.replace("|", "¦").replace('\r\n', ' ').replace('\n', ' ').replace('\r', ' ') }} | {{ task.module }} | {{ 'True' if task.when else 'False' }} |{% if ns.tags_required %} {{ task.tags | join(',') }} |{% endif %}{% if ns.comments_required %} {{ taskfile['comments'] | selectattr('task_name', 'equalto', task.name) | map(attribute='task_comments') | join | replace('\r\n', '<br>') | replace('\n', '<br>') | replace('\r', '<br>') | replace('|', '¦') }} |{% endif %}
 {%- endif %}
 {%- endfor %}
 {% endfor %}

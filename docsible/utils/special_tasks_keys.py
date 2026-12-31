@@ -10,6 +10,12 @@ def escape_pipes(text):
     return text  # Return the text as is if it's not a string or list.
 
 
+def get_task_tags(task):
+    """Return task tags as a list; Ansible also allows a single string."""
+    tags = task.get('tags') or []
+    return escape_pipes(tags if isinstance(tags, list) else [tags])
+
+
 def process_special_task_keys(task, task_type='task'):
     """Function to process tasks, including block and rescue constructs."""
     tasks = []
@@ -40,7 +46,8 @@ def process_special_task_keys(task, task_type='task'):
                 'name': escape_pipes(task_name),
                 'module': task_module,
                 'type': block_type,
-                'when': task_when
+                'when': task_when,
+                'tags': get_task_tags(task)
             })
             for sub_task in task[block_type]:
                 processed_tasks = process_special_task_keys(
@@ -78,6 +85,7 @@ def process_special_task_keys(task, task_type='task'):
         'name': escape_pipes(task_name),
         'module': task_module if task_module != 'unknown' else '',  # Blank if unknown
         'type': task_type,
-        'when': task_when
+        'when': task_when,
+        'tags': get_task_tags(task)
     })
     return tasks
