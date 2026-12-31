@@ -31,22 +31,19 @@ def process_special_task_keys(task, task_type='task'):
         'host_vars', 'group_vars', 'role'
     }
 
-    for block_type in ('block', 'rescue', 'always'):
-        if block_type in task:
-            task_name = task.get('name', f'Unnamed_{block_type}')
-            task_module = block_type
-            task_when = escape_pipes(task.get('when', None))
-            tasks.append({
-                'name': escape_pipes(task_name),
-                'module': task_module,
-                'type': block_type,
-                'when': task_when
-            })
-            for sub_task in task[block_type]:
-                processed_tasks = process_special_task_keys(
-                    sub_task, block_type)
-                tasks.extend(processed_tasks)
-            return tasks  # Exit after processing block, rescue, or always
+    sections = [key for key in ('block', 'rescue', 'always') if key in task]
+    if sections:
+        tasks.append({
+            'name': escape_pipes(task.get('name', f'Unnamed_{sections[0]}')),
+            'module': sections[0],
+            'type': sections[0],
+            'when': escape_pipes(task.get('when', None))
+        })
+        # walk every section, not only first
+        for section in sections:
+            for sub_task in task[section] or []:
+                tasks.extend(process_special_task_keys(sub_task, section))
+        return tasks
 
     # Handle regular tasks
     task_name = task.get('name', 'Unnamed')
